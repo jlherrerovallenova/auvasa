@@ -57,7 +57,7 @@ export const MapViewTab: React.FC<MapViewTabProps> = ({
   }, [vehicles]);
 
   return (
-    <div className="h-[calc(100dvh-185px)] min-h-[420px] flex flex-col space-y-3 animate-in fade-in duration-300">
+    <div className="h-[calc(100dvh-185px)] md:h-[calc(100dvh-145px)] min-h-[400px] flex flex-col space-y-3 animate-in fade-in duration-300">
       <div className="flex items-center justify-between px-1 gap-2 min-w-0">
         <div className="flex items-center gap-2 min-w-0 flex-1">
           <Map className="w-5 h-5 text-teal-600 dark:text-teal-400 shrink-0" />

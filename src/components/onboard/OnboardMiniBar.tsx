@@ -68,7 +68,7 @@ export const OnboardMiniBar: React.FC<OnboardMiniBarProps> = ({
       type="button"
       aria-label="Abrir panel de viaje en curso"
       onClick={onExpand}
-      className={`fixed bottom-[4.5rem] md:bottom-4 left-3 right-3 sm:left-auto sm:right-6 sm:w-96 z-40 rounded-2xl p-2.5 sm:p-3 shadow-2xl backdrop-blur-md cursor-pointer transition-colors border text-left transform hover:-translate-y-0.5 active:scale-99 animate-in slide-in-from-bottom duration-300 ${getBarColorClass()}`}
+      className={`fixed bottom-4 left-3 right-3 sm:left-auto sm:right-6 sm:w-96 z-40 rounded-2xl p-2.5 sm:p-3 shadow-2xl backdrop-blur-md cursor-pointer transition-colors border text-left transform hover:-translate-y-0.5 active:scale-99 animate-in slide-in-from-bottom duration-300 ${getBarColorClass()}`}
     >
       <div className="flex items-center justify-between gap-2.5 w-full">
         {/* Left: Line chip */}

@@ -93,7 +93,7 @@ const MobileNav: React.FC<MobileNavProps> = ({ activeTab, alertsCount, onTabChan
 
   return (
     <nav
-      className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-lg border-t border-slate-200 dark:border-slate-800/80 px-2 pt-1 pb-[max(0.6rem,env(safe-area-inset-bottom,0px))] flex items-center justify-between"
+      className="md:hidden border-t border-slate-100 dark:border-slate-800/80 px-1.5 py-1.5 flex items-center justify-between gap-1 bg-slate-50/70 dark:bg-slate-900/80"
       aria-label="Navegación móvil"
     >
       {MAIN_MOBILE_TABS.map(item => {
@@ -104,14 +104,14 @@ const MobileNav: React.FC<MobileNavProps> = ({ activeTab, alertsCount, onTabChan
             key={item.id}
             type="button"
             onClick={() => onTabChange(item.id)}
-            className={`flex-1 min-w-0 max-w-[20%] flex flex-col items-center justify-center py-1 px-0.5 rounded-xl text-[10px] sm:text-[11px] font-medium transition-colors ${
+            className={`flex-1 min-w-0 flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[10px] font-semibold transition-colors cursor-pointer ${
               isActive
-                ? 'text-teal-600 dark:text-teal-400 font-bold'
-                : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+                ? 'bg-teal-600 text-white shadow-sm shadow-teal-600/25 font-bold'
+                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800/80'
             }`}
           >
-            <Icon className="w-5 h-5 shrink-0" />
-            <span className="truncate max-w-[60px] text-center tracking-tight leading-none mt-1">
+            <Icon className="w-4 h-4 shrink-0" />
+            <span className="truncate max-w-full text-center tracking-tight leading-none mt-1">
               {item.label}
             </span>
           </button>
@@ -122,19 +122,19 @@ const MobileNav: React.FC<MobileNavProps> = ({ activeTab, alertsCount, onTabChan
       <button
         type="button"
         onClick={onOpenMore}
-        className={`flex-1 min-w-0 max-w-[20%] flex flex-col items-center justify-center py-1 px-0.5 rounded-xl text-[10px] sm:text-[11px] font-medium transition-colors relative ${
+        className={`flex-1 min-w-0 flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[10px] font-semibold transition-colors relative cursor-pointer ${
           isSubTabActive
-            ? 'text-teal-600 dark:text-teal-400 font-bold'
-            : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+            ? 'bg-teal-600 text-white shadow-sm shadow-teal-600/25 font-bold'
+            : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800/80'
         }`}
       >
         <div className="relative">
-          <FifthIcon className="w-5 h-5 shrink-0" />
+          <FifthIcon className="w-4 h-4 shrink-0" />
           {alertsCount > 0 && (
-            <span className="w-2 h-2 rounded-full bg-amber-400 absolute -top-0.5 -right-0.5 animate-pulse" />
+            <span className="w-2 h-2 rounded-full bg-amber-400 absolute -top-0.5 -right-1 animate-pulse" />
           )}
         </div>
-        <span className="truncate max-w-[60px] text-center tracking-tight leading-none mt-1">
+        <span className="truncate max-w-full text-center tracking-tight leading-none mt-1">
           {fifthLabel}
         </span>
       </button>
@@ -302,14 +302,15 @@ export const Header: React.FC<HeaderProps> = ({
             />
           </div>
         </div>
-      </header>
 
-      <MobileNav
-        activeTab={activeTab}
-        alertsCount={alertsCount}
-        onTabChange={onTabChange}
-        onOpenMore={() => setIsMoreOpen(true)}
-      />
+        {/* Mobile Top Navigation (5 Clean Tabs directly below header bar) */}
+        <MobileNav
+          activeTab={activeTab}
+          alertsCount={alertsCount}
+          onTabChange={onTabChange}
+          onOpenMore={() => setIsMoreOpen(true)}
+        />
+      </header>
 
       <MoreMenuModal
         isOpen={isMoreOpen}
