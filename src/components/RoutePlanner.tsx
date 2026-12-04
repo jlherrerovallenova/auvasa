@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { Route, Sparkles, ArrowUpDown, Loader2 } from 'lucide-react';
+import { Route, Sparkles, ArrowUpDown, Loader2, AlertCircle } from 'lucide-react';
 import type { BusStop, BusRoute, LiveVehicle } from '../types/bus.ts';
 import { findDoorToDoorPlans, type RoutePlanResult } from '../utils/routePlanner.ts';
 import { LocationSearchInput } from './route/LocationSearchInput.tsx';
@@ -13,6 +13,8 @@ interface RoutePlannerProps {
   vehicles: LiveVehicle[];
   userLat: number | null;
   userLon: number | null;
+  loadingLocation?: boolean;
+  locationError?: string | null;
   onRequestLocation: () => void;
   onSelectStop: (stop: BusStop) => void;
   onSelectRoute: (route: BusRoute) => void;
@@ -24,10 +26,13 @@ export const RoutePlanner: React.FC<RoutePlannerProps> = ({
   vehicles,
   userLat,
   userLon,
+  loadingLocation = false,
+  locationError = null,
   onRequestLocation,
   onSelectStop,
 }) => {
   const [origin, setOrigin] = useState<LocationItem | null>(null);
+  const [pendingGpsOrigin, setPendingGpsOrigin] = useState(false);
   const [destination, setDestination] = useState<LocationItem | null>(null);
   const [plans, setPlans] = useState<RoutePlanResult[] | null>(null);
   const [isCalculating, setIsCalculating] = useState(false);
@@ -38,9 +43,9 @@ export const RoutePlanner: React.FC<RoutePlannerProps> = ({
     return map;
   }, [stops]);
 
-  // When userLat/Lon becomes available after requesting, if origin was set to GPS or requested
   const handleUseMyLocationForOrigin = () => {
     if (userLat !== null && userLon !== null) {
+      setPendingGpsOrigin(false);
       setOrigin({
         id: 'user_gps_origin',
         name: 'Mi ubicación actual',
@@ -50,20 +55,33 @@ export const RoutePlanner: React.FC<RoutePlannerProps> = ({
         type: 'gps',
       });
     } else {
-      onRequestLocation();
+      setOrigin(null);
+      setPendingGpsOrigin(true);
     }
+    onRequestLocation();
   };
 
-  const effectiveOrigin = useMemo(() => {
+  const effectiveOrigin = useMemo<LocationItem | null>(() => {
     if (origin?.type === 'gps' && userLat !== null && userLon !== null) {
       return { ...origin, lat: userLat, lon: userLon };
     }
+    if (!origin && pendingGpsOrigin && userLat !== null && userLon !== null) {
+      return {
+        id: 'user_gps_origin',
+        name: 'Mi ubicación actual',
+        secondaryText: 'Posición GPS detectada',
+        lat: userLat,
+        lon: userLon,
+        type: 'gps',
+      };
+    }
     return origin;
-  }, [origin, userLat, userLon]);
+  }, [origin, pendingGpsOrigin, userLat, userLon]);
 
   const handleSwap = () => {
-    const oldOrigin = origin;
+    const oldOrigin = effectiveOrigin;
     const oldDest = destination;
+    setPendingGpsOrigin(false);
     setOrigin(oldDest);
     setDestination(oldOrigin);
     if (plans) {
@@ -123,19 +141,29 @@ export const RoutePlanner: React.FC<RoutePlannerProps> = ({
           id="route-origin-input"
           label="Punto de Origen"
           placeholder="Escribe calle, plaza, hospital o usa tu GPS..."
-          value={origin}
+          value={effectiveOrigin}
           stops={stops}
           onSelect={item => {
+            setPendingGpsOrigin(false);
             setOrigin(item);
             setPlans(null);
           }}
           onClear={() => {
+            setPendingGpsOrigin(false);
             setOrigin(null);
             setPlans(null);
           }}
           onRequestMyLocation={handleUseMyLocationForOrigin}
           hasGpsButton={true}
+          gpsLoading={loadingLocation}
         />
+
+        {pendingGpsOrigin && locationError && (
+          <div className="p-2.5 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-500/30 rounded-xl text-amber-800 dark:text-amber-300 text-xs flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 shrink-0" />
+            <span>{locationError}</span>
+          </div>
+        )}
 
         {/* Swap Button */}
         <div className="flex justify-center -my-2 relative z-10">

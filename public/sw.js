@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vallabus-cache-v3';
+const CACHE_NAME = 'vallabus-cache-v4';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -64,8 +64,11 @@ self.addEventListener('fetch', event => {
     event.respondWith(
       fetch(event.request)
         .then(response => {
-          const clone = response.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
+          const contentType = response.headers.get('content-type') || '';
+          if (response.ok && contentType.includes('application/json')) {
+            const clone = response.clone();
+            caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
+          }
           return response;
         })
         .catch(() => caches.match(event.request))

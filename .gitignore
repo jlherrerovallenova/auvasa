@@ -19,6 +19,8 @@ yarn-error.log*
 gtfs_auvasa.zip
 *.zip
 gtfs_raw/
+.netlify/
+
 
 
 # System files

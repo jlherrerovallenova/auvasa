@@ -13,6 +13,7 @@ interface LocationSearchInputProps {
   onClear: () => void;
   onRequestMyLocation?: () => void;
   hasGpsButton?: boolean;
+  gpsLoading?: boolean;
   disabled?: boolean;
 }
 
@@ -52,6 +53,7 @@ export const LocationSearchInput: React.FC<LocationSearchInputProps> = ({
   onClear,
   onRequestMyLocation,
   hasGpsButton = false,
+  gpsLoading = false,
   disabled = false,
 }) => {
   const [inputText, setInputText] = useState(value ? value.name : '');
@@ -169,11 +171,16 @@ export const LocationSearchInput: React.FC<LocationSearchInputProps> = ({
             <button
               type="button"
               onClick={onRequestMyLocation}
-              className="p-1.5 text-teal-600 dark:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-950/60 rounded-xl transition-colors cursor-pointer"
+              disabled={gpsLoading}
+              className="p-1.5 text-teal-600 dark:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-950/60 rounded-xl transition-colors cursor-pointer disabled:opacity-60"
               title="Usar mi ubicación actual"
               aria-label="Usar mi ubicación actual"
             >
-              <Locate className="w-4 h-4" />
+              {gpsLoading ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Locate className="w-4 h-4" />
+              )}
             </button>
           )}
         </div>

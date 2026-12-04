@@ -1,10 +1,11 @@
 import React from 'react';
-import { Locate, RotateCcw, Layers, Sun, Moon, Activity } from 'lucide-react';
+import { Locate, Loader2, RotateCcw, Layers, Sun, Moon, Activity } from 'lucide-react';
 
 interface MapControlsProps {
   showStops: boolean;
   showTraffic: boolean;
   mapTheme: 'dark' | 'streets';
+  loadingLocation?: boolean;
   onToggleStops: () => void;
   onToggleTraffic: () => void;
   onToggleMapTheme: () => void;
@@ -16,6 +17,7 @@ export const MapControls: React.FC<MapControlsProps> = ({
   showStops,
   showTraffic,
   mapTheme,
+  loadingLocation = false,
   onToggleStops,
   onToggleTraffic,
   onToggleMapTheme,
@@ -27,11 +29,16 @@ export const MapControls: React.FC<MapControlsProps> = ({
       <button
         type="button"
         onClick={onLocateMe}
-        className="w-10 h-10 rounded-xl bg-white/90 dark:bg-slate-900/90 hover:bg-slate-100 dark:hover:bg-slate-800 text-teal-600 dark:text-teal-400 border border-slate-200 dark:border-slate-700/80 flex items-center justify-center shadow-lg backdrop-blur-md transition-colors active:scale-95 cursor-pointer"
+        disabled={loadingLocation}
+        className="w-10 h-10 rounded-xl bg-white/90 dark:bg-slate-900/90 hover:bg-slate-100 dark:hover:bg-slate-800 text-teal-600 dark:text-teal-400 border border-slate-200 dark:border-slate-700/80 flex items-center justify-center shadow-lg backdrop-blur-md transition-colors active:scale-95 cursor-pointer disabled:opacity-70"
         title="Mi Ubicación"
         aria-label="Ir a mi ubicación GPS"
       >
-        <Locate className="w-5 h-5" />
+        {loadingLocation ? (
+          <Loader2 className="w-5 h-5 animate-spin" />
+        ) : (
+          <Locate className="w-5 h-5" />
+        )}
       </button>
 
       <button

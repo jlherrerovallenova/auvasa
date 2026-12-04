@@ -4,6 +4,7 @@ import type { BusStop } from '../types/bus.ts';
 
 interface NearbyStopsProps {
   nearbyStops: BusStop[];
+  totalStopsCount?: number;
   hasLocation: boolean;
   loadingLocation: boolean;
   locationError: string | null;
@@ -13,6 +14,7 @@ interface NearbyStopsProps {
 
 export const NearbyStops: React.FC<NearbyStopsProps> = ({
   nearbyStops,
+  totalStopsCount = 1,
   hasLocation,
   loadingLocation,
   locationError,
@@ -78,8 +80,17 @@ export const NearbyStops: React.FC<NearbyStopsProps> = ({
       {nearbyStops.length === 0 ? (
         <div className="p-8 text-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl text-slate-500 dark:text-slate-400 shadow-sm">
           <MapPin className="w-8 h-8 mx-auto mb-2 text-slate-400 dark:text-slate-500" />
-          <p className="text-sm font-medium">No se encontraron paradas en un radio de 2 km.</p>
-          <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">¿Estás fuera del término municipal de Valladolid?</p>
+          {totalStopsCount === 0 ? (
+            <>
+              <p className="text-sm font-medium">No se han cargado todavía las paradas del servidor.</p>
+              <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">Verifica la conexión con la API `/api/stops`.</p>
+            </>
+          ) : (
+            <>
+              <p className="text-sm font-medium">No se encontraron paradas en un radio de 1,5 km.</p>
+              <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">¿Estás fuera del término municipal de Valladolid?</p>
+            </>
+          )}
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">

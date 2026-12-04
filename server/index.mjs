@@ -11,13 +11,22 @@ const PORT = process.env.PORT || 3001;
 app.use(cors());
 app.use(express.json());
 
+const IS_SERVERLESS = Boolean(
+  process.env.VERCEL ||
+  process.env.NETLIFY ||
+  process.env.AWS_LAMBDA_FUNCTION_NAME ||
+  process.env.LAMBDA_TASK_ROOT
+);
+
 function findDataDir() {
   const candidates = [
     path.resolve(process.cwd(), 'server/data'),
     path.resolve(process.cwd(), 'data'),
+    process.env.LAMBDA_TASK_ROOT ? path.resolve(process.env.LAMBDA_TASK_ROOT, 'server/data') : '',
     path.resolve(import.meta.dirname || '', 'data'),
     path.resolve(import.meta.dirname || '', '../server/data'),
-  ];
+    path.resolve(import.meta.dirname || '', '../../server/data'),
+  ].filter(Boolean);
   for (const c of candidates) {
     if (fs.existsSync(c) && fs.existsSync(path.join(c, 'routes.json'))) {
       return c;
@@ -204,7 +213,7 @@ async function ensureAlertsData() {
 }
 
 // Poller loop for persistent background execution (local/container environments)
-if (!process.env.VERCEL) {
+if (!IS_SERVERLESS) {
   const pollLoop = async () => {
     await Promise.allSettled([fetchRealtimeVehicles(), fetchRealtimeTripUpdates()]);
   };
@@ -235,6 +244,8 @@ router.get('/health', async (req, res) => {
 
 // All routes
 router.get('/lines', (req, res) => {
+  res.set('Cache-Control', 'public, max-age=3600');
+  res.set('Netlify-CDN-Cache-Control', 'public, max-age=3600, durable');
   res.json({
     routes: routesData,
     total: routesData.length,
@@ -272,6 +283,8 @@ router.get('/lines/:lineId', async (req, res) => {
 
 // All stops
 router.get('/stops', (req, res) => {
+  res.set('Cache-Control', 'public, max-age=3600');
+  res.set('Netlify-CDN-Cache-Control', 'public, max-age=3600, durable');
   res.json({
     stops: stopsData,
     total: stopsData.length,
@@ -580,16 +593,18 @@ const { handler: alexaHandler } = createAlexaSkill({
 });
 
 // Alexa Webhook Endpoint
+app.post('/.netlify/functions/api/alexa', alexaHandler);
 app.post('/api/alexa', alexaHandler);
 app.post('/alexa', alexaHandler);
 
-// Mount router on both /api and / to handle direct and rewritten requests seamlessly
+// Mount router across Netlify, Vercel, and standalone paths seamlessly
+app.use('/.netlify/functions/api', router);
 app.use('/api', router);
 app.use('/', router);
 
 // Serve frontend in standalone production build
 const DIST_DIR = path.resolve('dist');
-if (fs.existsSync(DIST_DIR) && !process.env.VERCEL) {
+if (fs.existsSync(DIST_DIR) && !IS_SERVERLESS) {
   app.use(express.static(DIST_DIR));
   app.use((req, res) => {
     res.sendFile(path.join(DIST_DIR, 'index.html'));
@@ -597,7 +612,7 @@ if (fs.existsSync(DIST_DIR) && !process.env.VERCEL) {
 }
 
 // Start listening only in standalone server mode (not in Vercel serverless)
-if (!process.env.VERCEL) {
+if (!IS_SERVERLESS) {
   app.listen(PORT, () => {
     console.log(`🚀 Servidor AUVASA VallaBus API activo en http://localhost:${PORT}`);
   });

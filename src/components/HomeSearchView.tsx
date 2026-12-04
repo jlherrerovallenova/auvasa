@@ -128,6 +128,7 @@ export const HomeSearchView: React.FC<HomeSearchViewProps> = ({
       {/* Nearby Stops Section */}
       <NearbyStops
         nearbyStops={nearbyStops}
+        totalStopsCount={stops.length}
         hasLocation={hasLocation}
         loadingLocation={loadingLocation}
         locationError={locationError}

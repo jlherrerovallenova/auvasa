@@ -13,6 +13,8 @@ interface MapViewTabProps {
   selectedRoute: BusRoute | null;
   userLat: number | null;
   userLon: number | null;
+  loadingLocation?: boolean;
+  locationError?: string | null;
   focusedVehicle?: LiveVehicle | null;
   theme?: 'light' | 'dark';
   onSelectStop: (stop: BusStop) => void;
@@ -35,6 +37,8 @@ export const MapViewTab: React.FC<MapViewTabProps> = ({
   selectedRoute,
   userLat,
   userLon,
+  loadingLocation,
+  locationError,
   focusedVehicle,
   theme,
   onSelectStop,
@@ -93,6 +97,8 @@ export const MapViewTab: React.FC<MapViewTabProps> = ({
           selectedRoute={selectedRoute}
           userLat={userLat}
           userLon={userLon}
+          loadingLocation={loadingLocation}
+          locationError={locationError}
           focusedVehicle={focusedVehicle}
           theme={theme}
           onSelectStop={onSelectStop}
